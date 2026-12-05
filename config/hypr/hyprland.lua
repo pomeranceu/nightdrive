@@ -445,8 +445,11 @@ local function drawer_gesture(show)
     local open = special ~= nil and special.name == "special:drawer"
     if open ~= show then hl.dispatch(hl.dsp.workspace.toggle_special("drawer")) end
 end
-hl.gesture({ fingers = 3, direction = "up",   action = function() drawer_gesture(true) end })
-hl.gesture({ fingers = 3, direction = "down", action = function() drawer_gesture(false) end })
+-- Globals, so a local.d file can give a swipe another action
+NIGHTDRIVE_SWIPE_UP   = function() drawer_gesture(true) end
+NIGHTDRIVE_SWIPE_DOWN = function() drawer_gesture(false) end
+hl.gesture({ fingers = 3, direction = "up",   action = function() NIGHTDRIVE_SWIPE_UP() end })
+hl.gesture({ fingers = 3, direction = "down", action = function() NIGHTDRIVE_SWIPE_DOWN() end })
 
 ------------------------
 ---- KEYBINDINGS → bindings.lua ----

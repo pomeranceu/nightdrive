@@ -17,7 +17,7 @@ Scope {
     // 0 = hidden above the screen, 1 = fully down; the window stays mapped until the slide-up has finished
     property real reveal: open ? 1 : 0
     Behavior on reveal { NumberAnimation { duration: 80; easing.type: shelf.open ? Easing.OutCubic : Easing.InCubic } }
-    readonly property bool busy: pinned || dragging > 0 || card.hovered || dropArea.containsDrag || trigger.containsDrag || triggerHover.hovered
+    readonly property bool busy: pinned || dragging > 0 || card.hovered || dropArea.containsDrag || trigger.containsDrag
 
     function add(urls) {
         const cur = shelf.items.slice()
@@ -39,7 +39,6 @@ Scope {
 
     onBusyChanged: if (!busy && open) closeTimer.restart()
     onOpenChanged: if (open && !busy) closeTimer.restart()
-    Timer { id: hoverOpen; interval: 250; onTriggered: if (triggerHover.hovered) shelf.open = true }
     // Short delay: moving the cursor from the top edge to the shelf doesn't close it
     Timer { id: closeTimer; interval: 120; onTriggered: if (!shelf.busy) shelf.open = false }
 
@@ -52,7 +51,7 @@ Scope {
     // Invisible trigger at the top edge (center): a drag arriving here opens the shelf.
     PanelWindow {
         anchors { top: true }
-        // The trigger is the notch: hovering or dragging over it opens the shelf, and dropping works there already.
+        // The trigger is the notch: dragging over it opens the shelf, and dropping works there already. Hover alone does not open it (user did not want it).
         // No wider: the bar's icons on either side must stay clickable.
         implicitWidth: Theme.notchWidth
         implicitHeight: Theme.barHeight
@@ -60,9 +59,6 @@ Scope {
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay   // Overlay: the bar (layer Top) must not cover the trigger
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-
-        // Mouse at the top edge (lingering briefly) opens the shelf
-        HoverHandler { id: triggerHover; onHoveredChanged: if (hovered) hoverOpen.restart() }
 
         DropArea {
             id: trigger
