@@ -1,0 +1,28 @@
+21:23:24 === 7.3.4-401.asahi.fc45.aarch64+16k, dtb dtb-7.3.4-fairydust+, pmp: apple_pmp
+21:23:24 start freezer
+21:23:29 ok freezer
+    [    6.474435] apple-dcp 38bc00000.dcp: RTKit: syslog message: UPPipe.cpp:3767: IOMFB read_pmu_data_sync: pmu ram read error (e00800d8)
+21:23:31 start devices
+21:28:42 === 7.3.4-401.asahi.fc45.aarch64+16k, dtb dtb-7.3.4-fairydust-hib, pmp: apple_pmp
+21:28:42 start devices
+21:44:20 === 7.3.4-401.asahi.fc45.aarch64+16k, dtb dtb-7.3.4-fairydust-hib, pmp: apple_pmp
+21:44:20 start devices
+21:49:21 === 7.3.4-401.asahi.fc45.aarch64+16k, dtb dtb-7.3.4-fairydust+, pmp: apple_pmp
+21:49:21 start devices
+2026-12-06 06:24:59 # armed: blacklist=appledrm,asahi
+2026-12-06 06:31:25 # round: blacklist=appledrm,asahi pmp=apple_pmp still-loaded=[]
+06:32:10 === 7.3.4-401.asahi.fc45.aarch64+16k, dtb dtb-7.3.4-fairydust+, pmp: apple_pmp
+06:32:10 start devices
+2026-12-06 06:35:58 # armed: blacklist=apple_soc_cpufreq,snd_soc_macaudio,snd_soc_apple_mca,snd_soc_tas2764,snd_soc_cs42l84,snd_soc_aop,apple_admac,brcmfmac,brcmfmac_wcc
+2026-12-06 07:38:49 # round: blacklist=apple_soc_cpufreq,snd_soc_macaudio,snd_soc_apple_mca,snd_soc_tas2764,snd_soc_cs42l84,snd_soc_aop,apple_admac,brcmfmac,brcmfmac_wcc pmp=apple_pmp still-loaded=[]
+07:39:34 === 7.3.4-401.asahi.fc45.aarch64+16k, dtb dtb-7.3.4-fairydust+, pmp: apple_pmp
+07:39:34 start devices
+2026-12-06 06:41:34 # armed: blacklist=dwc3_apple,dwc3,xhci_plat_hcd,tps6598x,spi_hid_apple_of,spi_hid_apple,apple_sio,i2c_pasemi_platform,macsmc_input,macsmc_power,macsmc_hwmon,rtc_macsmc,apple_wdt,aop,aop_als,aop_las
+2026-10-17 02:00:03 # round: blacklist=dwc3_apple,dwc3,xhci_plat_hcd,tps6598x,spi_hid_apple_of,spi_hid_apple,apple_sio,i2c_pasemi_platform,macsmc_input,macsmc_power,macsmc_hwmon,rtc_macsmc,apple_wdt,aop,aop_als,aop_las pmp=apple_pmp still-loaded=[xhci_plat_hcd ]
+06:46:04 === 7.3.4-401.asahi.fc45.aarch64+16k, dtb dtb-7.3.4-fairydust+, pmp: apple_pmp
+06:46:04 start devices
+2026-12-06 06:48:25 # armed: blacklist=macsmc,macsmc_reboot,gpio_macsmc,macsmc_input,macsmc_hwmon,macsmc_power,rtc_macsmc
+2026-10-17 02:00:03 # round: blacklist=macsmc,macsmc_reboot,gpio_macsmc,macsmc_input,macsmc_hwmon,macsmc_power,rtc_macsmc pmp=apple_pmp still-loaded=[]
+02:00:48 === 7.3.4-401.asahi.fc45.aarch64+16k, dtb dtb-7.3.4-fairydust+, pmp: apple_pmp
+02:00:48 start devices
+2026-12-06 06:58:35 # armed: blacklist=appledrm extra=[loglevel=8 no_console_suspend plymouth.enable=0 systemd.unit=multi-user.target]

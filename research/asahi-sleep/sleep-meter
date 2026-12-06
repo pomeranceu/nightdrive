@@ -1,0 +1,202 @@
+#!/usr/bin/python3 -I
+"""sleep-meter – měří spotřebu během uspání (s2idle) z energy_now baterie a zapisuje řádek do CSV.
+
+Běží jako uživatelská služba (systemd --user, sleep-meter.service). Drží u logind zámek "delay" na spánek: logind
+před uspáním pošle PrepareForSleep(true) a počká, než zámek pustíme, takže energy_now se přečte ještě před zmrazením.
+Po probuzení (PrepareForSleep(false)) přečte znovu, spočítá průměrný příkon a zámek si vezme zpátky.
+Délku samotného spánku bere z rozdílu CLOCK_BOOTTIME − CLOCK_MONOTONIC (monotonic ve spánku stojí).
+
+CSV: ~/.local/state/sleep-meter.csv
+  sleep_start,wake,wall_s,suspended_s,energy_before_Wh,energy_after_Wh,used_Wh,avg_W,pct_before,pct_after,on_ac,valid
+avg_W = used_Wh / (wall_s / 3600): celý interval od zámku po probuzení (pár sekund bdělosti navíc, u dlouhého spánku
+zanedbatelné). valid=0, když byla během měření připojená nabíječka nebo je spánek kratší než MIN_S.
+  sleep-meter          služba (čeká na uspání)
+  sleep-meter --show   vypíše CSV a souhrn platných měření
+Stav před uspáním se hned uloží do PENDING. Když se notebook neprobudí (baterie dojde ve spánku), služba po dalším
+startu zapíše neplatný řádek bez času probuzení: horní mez délky spánku (do bootu) a dolní mez příkonu.
+Přerušení: po probuzení zapíše rozdíl /proc/interrupts (součet přes všechna jádra) do IRQ_DIR/<začátek spánku>.txt,
+nejčastější nahoře, aby bylo vidět, co jádra ve spánku budí.
+"""
+import csv, json, os, sys, time
+from datetime import datetime
+
+BAT = "/sys/class/power_supply/macsmc-battery"
+AC = "/sys/class/power_supply/macsmc-ac/online"
+CSV = os.path.expanduser("~/.local/state/sleep-meter.csv")
+PENDING = os.path.expanduser("~/.local/state/sleep-meter.pending.json")
+IRQ_DIR = os.path.expanduser("~/.local/state/sleep-meter-irq")
+IRQ_TOP = 25
+MIN_S = 600   # kratší spánek: procenta i energy_now jsou na to moc hrubé, řádek se zapíše jako neplatný
+FIELDS = ["sleep_start", "wake", "wall_s", "suspended_s", "energy_before_Wh", "energy_after_Wh", "used_Wh", "avg_W",
+          "pct_before", "pct_after", "on_ac", "valid"]
+
+
+def read(name, path=BAT):
+    with open(os.path.join(path, name) if name else path) as f:
+        return f.read().strip()
+
+
+def irqs(text):
+    """/proc/interrupts → {"<irq> <popis>": součet přes jádra}"""
+    lines = text.splitlines()
+    ncpu = len(lines[0].split())
+    out = {}
+    for line in lines[1:]:
+        parts = line.split()
+        if not parts or not parts[0].endswith(":"):
+            continue
+        counts = [int(x) for x in parts[1:1 + ncpu] if x.isdigit()]
+        desc = " ".join(parts[1 + len(counts):])
+        out[f"{parts[0][:-1]} {desc}".strip()] = sum(counts)
+    return out
+
+
+def irq_report(a, b):
+    """Rozdíl přerušení mezi snímky, seřazený; řádky „počet  za_s  irq popis“."""
+    secs = max((b["boot"] - a["boot"]) - (b["mono"] - a["mono"]), 1)
+    diff = sorted(((b["irq"].get(k, 0) - v, k) for k, v in a["irq"].items()), reverse=True)
+    lines = [f"spánek {datetime.fromtimestamp(a['t']).isoformat(timespec='seconds')}, {secs / 3600:.2f} h; "
+             "počet (všechna jádra, i pár sekund kolem uspání), za sekundu spánku, přerušení"]
+    lines += [f"{n:>10} {n / secs:8.2f}  {k}" for n, k in diff[:IRQ_TOP] if n > 0]
+    return "\n".join(lines) + "\n"
+
+
+def save_irq_report(a, b):
+    if "irq" not in a:   # uložený stav ze starší verze skriptu
+        return
+    os.makedirs(IRQ_DIR, exist_ok=True)
+    name = datetime.fromtimestamp(a["t"]).strftime("%Y-%m-%dT%H-%M-%S") + ".txt"
+    with open(os.path.join(IRQ_DIR, name), "w") as f:
+        f.write(irq_report(a, b))
+
+
+def snapshot():
+    return {"t": time.time(), "boot": time.clock_gettime(time.CLOCK_BOOTTIME),
+            "mono": time.clock_gettime(time.CLOCK_MONOTONIC), "e": int(read("energy_now")) / 1e6,
+            "pct": int(read("capacity")), "ac": read(None, AC) == "1",
+            "irq": irqs(read(None, "/proc/interrupts"))}
+
+
+def row(a, b):
+    wall = b["t"] - a["t"]
+    used = a["e"] - b["e"]
+    on_ac = a["ac"] or b["ac"]
+    return {"sleep_start": datetime.fromtimestamp(a["t"]).isoformat(timespec="seconds"),
+            "wake": datetime.fromtimestamp(b["t"]).isoformat(timespec="seconds"),
+            "wall_s": round(wall), "suspended_s": round((b["boot"] - a["boot"]) - (b["mono"] - a["mono"])),
+            "energy_before_Wh": round(a["e"], 3), "energy_after_Wh": round(b["e"], 3), "used_Wh": round(used, 3),
+            "avg_W": round(used / (wall / 3600), 3) if wall > 0 else "", "pct_before": a["pct"], "pct_after": b["pct"],
+            "on_ac": int(on_ac), "valid": int(not on_ac and wall >= MIN_S)}
+
+
+def save_pending(a):
+    tmp = PENDING + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(a, f)
+        f.flush()
+        os.fsync(f.fileno())   # baterie může ve spánku dojít: data musí být na disku
+    os.replace(tmp, PENDING)
+
+
+def lost_row(a, boot_t):
+    """Řádek pro spánek bez probuzení: spánek skončil nejpozději startem dalšího bootu (boot_t)."""
+    wall = boot_t - a["t"]
+    return {"sleep_start": datetime.fromtimestamp(a["t"]).isoformat(timespec="seconds"), "wake": "",
+            "wall_s": round(wall), "suspended_s": round(wall), "energy_before_Wh": round(a["e"], 3),
+            "energy_after_Wh": 0, "used_Wh": round(a["e"], 3),
+            "avg_W": round(a["e"] / (wall / 3600), 3) if wall > 0 else "", "pct_before": a["pct"], "pct_after": 0,
+            "on_ac": int(a["ac"]), "valid": 0}
+
+
+def recover_pending():
+    if os.path.exists(PENDING):
+        boot_t = time.time() - time.clock_gettime(time.CLOCK_BOOTTIME)
+        append(lost_row(json.load(open(PENDING)), boot_t))
+        os.remove(PENDING)
+
+
+def append(r):
+    new = not os.path.exists(CSV)
+    os.makedirs(os.path.dirname(CSV), exist_ok=True)
+    with open(CSV, "a", newline="") as f:
+        w = csv.DictWriter(f, FIELDS)
+        if new:
+            w.writeheader()
+        w.writerow(r)
+
+
+def show():
+    if not os.path.exists(CSV):
+        print("Zatím žádné měření:", CSV)
+        return
+    rows = list(csv.DictReader(open(CSV)))
+    for r in rows:
+        if not r["wake"]:
+            print(f'{r["sleep_start"]} → neprobudil se (vybito?)  max {int(r["suspended_s"]) / 3600:.2f} h, '
+                  f'min {r["avg_W"]} W  {r["pct_before"]} % → 0 %  (neplatné)')
+            continue
+        print(f'{r["sleep_start"]} → {r["wake"]}  {int(r["suspended_s"]) / 3600:5.2f} h  {r["used_Wh"]:>6} Wh  '
+              f'{r["avg_W"]:>6} W  {r["pct_before"]}→{r["pct_after"]} %  {"" if r["valid"] == "1" else "(neplatné)"}')
+    ok = [r for r in rows if r["valid"] == "1"]
+    if ok:
+        wh = sum(float(r["used_Wh"]) for r in ok)
+        h = sum(int(r["wall_s"]) for r in ok) / 3600
+        print(f"Platná měření: {len(ok)}, celkem {h:.2f} h, průměr {wh / h:.3f} W")
+
+
+def main():
+    from gi.repository import Gio, GLib
+    bus = Gio.bus_get_sync(Gio.BusType.SYSTEM)
+    state = {"fd": None, "before": None}
+
+    def inhibit():
+        res, fds = bus.call_with_unix_fd_list_sync(
+            "org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "Inhibit",
+            GLib.Variant("(ssss)", ("sleep", "sleep-meter", "Zapsat energii baterie před uspáním", "delay")),
+            GLib.VariantType("(h)"), Gio.DBusCallFlags.NONE, -1, None, None)
+        state["fd"] = fds.get(res.unpack()[0])
+
+    def on_signal(_conn, _sender, _path, _iface, _name, params):
+        going = params.unpack()[0]
+        if going:
+            state["before"] = snapshot()
+            save_pending(state["before"])
+            if state["fd"] is not None:
+                os.close(state["fd"])   # pustit zámek: logind může uspat
+                state["fd"] = None
+        else:
+            if state["before"]:
+                time.sleep(2)   # po probuzení: SMC chvíli posílá ještě starou hodnotu energy_now
+                after = snapshot()
+                append(row(state["before"], after))
+                save_irq_report(state["before"], after)
+                state["before"] = None
+                os.remove(PENDING)
+            inhibit()
+
+    bus.signal_subscribe("org.freedesktop.login1", "org.freedesktop.login1.Manager", "PrepareForSleep",
+                         "/org/freedesktop/login1", None, Gio.DBusSignalFlags.NONE, on_signal)
+    recover_pending()
+    inhibit()
+    GLib.MainLoop().run()
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--show"]:
+        show()
+    elif sys.argv[1:] == ["--selftest"]:   # výpočet bez uspání: 2 Wh za 1 h = 2 W
+        a = {"t": 0, "boot": 0, "mono": 0, "e": 30.0, "pct": 50, "ac": False}
+        b = {"t": 3600, "boot": 3600, "mono": 10, "e": 28.0, "pct": 46, "ac": False}
+        r = row(a, b)
+        assert r["avg_W"] == 2.0 and r["suspended_s"] == 3590 and r["valid"] == 1, r
+        assert row(a, dict(b, ac=True))["valid"] == 0
+        lost = lost_row(a, 7200)   # 30 Wh, nejpozději za 2 h → aspoň 15 W
+        t = ("   CPU0  CPU1\n  33:  1  2  AIC-FIQ  6 Level  vgic\n IPI0:  5  5  Rescheduling interrupts\n"
+             "Err:  0\n")
+        assert irqs(t) == {"33 AIC-FIQ 6 Level vgic": 3, "IPI0 Rescheduling interrupts": 10, "Err": 0}, irqs(t)
+        rep = irq_report(dict(a, irq={"x": 1, "y": 5}), dict(b, irq={"x": 3601, "y": 5}))
+        assert "3600     1.00  x" in rep and " y" not in rep, rep
+        assert lost["avg_W"] == 15.0 and lost["wake"] == "" and lost["valid"] == 0, lost
+        print("selftest ok")
+    else:
+        main()

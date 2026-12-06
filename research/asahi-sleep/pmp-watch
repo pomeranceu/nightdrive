@@ -1,0 +1,85 @@
+#!/usr/bin/python3 -I
+"""pmp-watch – upozorní, až jádro Fedora Asahi dostane PMP pro MacBook Pro 14" M1 Pro (j314s).
+
+PMP (Power Management Processor, omacom/linux-aurora PR #91) podle měření snižuje spotřebu ve spánku asi o 0,35 W.
+Projde nainstalovaná jádra (/lib/modules, kromě vlastních sestav s "fairydust"). Jádro má PMP, když:
+  - modul apple_pmgr_misc má parametr idle_fabric_pstate, nebo
+  - jeho device tree (/boot/dtb-<jádro>/apple/t6000-j314s.dtb) má uzel pmp@28e700000 se status "okay".
+Upozorní na každé jádro jen jednou (stav: ~/.local/state/pmp-watch). Spouští ho pmp-watch.timer.
+Pozor: m1n1 bere jeden device tree pro všechna jádra (/boot/dtb). Ukazuje-li na fairydust, PMP se neprojeví,
+dokud se nevrátí standardní (kernel-fairydust/rollback.sh); upozornění to řekne.
+  pmp-watch            kontrola (a případně upozornění)
+  pmp-watch --status   jen vypíše stav všech jader
+"""
+import os, struct, subprocess, sys
+
+STATE = os.path.expanduser("~/.local/state/pmp-watch")
+NODE = "pmp@28e700000"
+DTB = "apple/t6000-j314s.dtb"
+
+
+def dt_status(path):
+    """Status uzlu NODE v souboru DTB (čtecí parser FDT), None když uzel nebo soubor chybí."""
+    try:
+        b = open(path, "rb").read()
+    except OSError:
+        return None
+    magic, _, off_st, off_str = struct.unpack(">IIII", b[:16])
+    if magic != 0xd00dfeed:
+        return None
+    s = lambda o: b[o:b.index(b"\0", o)].decode()
+    i, stack, found = off_st, [], False
+    while True:
+        tok = struct.unpack(">I", b[i:i + 4])[0]; i += 4
+        if tok == 1:
+            n = s(i); stack.append(n); i += (len(n) + 4) & ~3
+            found = found or n == NODE
+        elif tok == 2:
+            stack.pop()
+        elif tok == 3:
+            ln, no = struct.unpack(">II", b[i:i + 8]); i += 8
+            if stack and stack[-1] == NODE and s(off_str + no) == "status":
+                return b[i:i + ln].rstrip(b"\0").decode()
+            i += (ln + 3) & ~3
+        elif tok == 9:
+            return "okay" if found else None   # uzel bez vlastnosti status je podle specifikace zapnutý
+
+
+def has_param(kver):
+    r = subprocess.run(["modinfo", "-k", kver, "-p", "apple_pmgr_misc"], capture_output=True, text=True)
+    return "idle_fabric_pstate" in r.stdout
+
+
+def check(kver):
+    st = dt_status(f"/boot/dtb-{kver}/{DTB}")
+    return has_param(kver) or st == "okay", st
+
+
+def main():
+    kernels = sorted(k for k in os.listdir("/lib/modules") if "fairydust" not in k)
+    seen = set(open(STATE).read().split()) if os.path.exists(STATE) else set()
+    dtb_link = os.path.realpath("/boot/dtb")
+    status_only = sys.argv[1:] == ["--status"]
+    for k in kernels:
+        ok, st = check(k)
+        if status_only:
+            print(f"{k}: PMP {'ANO' if ok else 'ne'} (parametr {'ano' if has_param(k) else 'ne'}, DT status {st})")
+            continue
+        if ok and k not in seen:
+            body = f"Jádro {k} má PMP pro M1 Pro: ve spánku asi −0,35 W."
+            if "fairydust" in dtb_link:
+                body += " Projeví se až po návratu standardního device tree (kernel-fairydust/rollback.sh)."
+            elif os.uname().release != k:
+                body += " Projeví se po restartu do tohoto jádra."
+            subprocess.run(["notify-send", "-a", "pmp-watch", "-i", "battery", "PMP je ve Fedoře", body])
+            seen.add(k)
+    if status_only:
+        print("/boot/dtb ->", dtb_link)
+    else:
+        os.makedirs(os.path.dirname(STATE), exist_ok=True)
+        with open(STATE, "w") as f:
+            f.write("\n".join(sorted(seen)) + "\n")
+
+
+if __name__ == "__main__":
+    main()
