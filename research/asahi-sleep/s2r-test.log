@@ -1,0 +1,34 @@
+2026-12-06 12:34:14 notes: 11 dc 79 17 cf
+2026-12-06 12:37:28 notes: a5 7a 01 01 00
+2026-12-06 12:41:39 notes: a5 7a 01 01 00
+2026-12-06 12:43:40 notes: a5 7a 01 01 00
+2026-12-06 12:52:10 notes:
+2026-12-07 18:25:58 no apple-pmu RTC: is this the s2r kernel? (7.3.0-s2r+)
+2026-12-07 18:25:58 autotest: RESULT: FAIL: cycle 1 rtcwake did not succeed (disarmed: default 401, service off)
+2026-12-07 18:29:55 === 7.3.0-s2r+, mem_sleep: s2idle [deep], rtc rtc1, 30s, battery 66%
+2026-12-07 18:29:55 notes before: a5 7a 03 01 00
+2026-12-07 18:30:59 autotest: previous boot died in sleep cycle 1
+2026-12-07 18:30:59 notes: a5 7c 03 01 00
+2026-12-07 18:31:00 autotest: RESULT: FAIL: reset in cycle (disarmed: default 401, service off)
+2026-12-14 23:07:50 === 7.3.0-s2r+, mem_sleep: s2idle [deep], rtc rtc1, 30s, battery 34%, sep: xart= keystore=
+2026-12-14 23:07:50 notes before: 11 dc f9 07 cf
+2026-12-15 00:08:54 autotest: previous boot died in sleep cycle 1
+2026-12-15 00:08:54 notes: a5 7c 03 01 00
+2026-12-15 00:08:55 autotest: RESULT: FAIL: reset in cycle (disarmed: default 401, service off)
+2026-12-14 23:15:35 === 7.3.0-s2r+, mem_sleep: s2idle [deep], rtc rtc1, 30s, battery 32%, sep: xart=disabled keystore=unknown
+2026-12-14 23:15:35 notes before: a5 7c 03 01 00
+2026-12-14 23:15:35 rtcwake fail 1 after 0s; notes after: a5 7c 03 01 00; sep: xart=disabled keystore=unknown
+    [  406.399713] apple_sep 396400000.sep: boot: first TZ0 acknowledgement
+    [  406.474097] PM: suspend entry (deep)
+    [  406.488272] apple_sep 396400000.sep: boot: TZ0 accepted; handing over firmware and shared memory
+    [  406.522163] apple_sep 396400000.sep: sleep refused: the enclave did not finish coming up
+    [  406.522173] apple_sep 396400000.sep: PM: dpm_run_callback(): platform_pm_suspend returns -16
+    [  406.522205] apple_sep 396400000.sep: PM: failed to suspend: error -16
+    [  406.575542] PM: resume devices took 0.053 seconds
+    [  406.583775] PM: suspend exit
+2026-12-14 23:15:36 autotest: RESULT: FAIL: cycle 1 rtcwake did not succeed (disarmed: default 401, service off)
+2026-12-14 23:17:36 === 7.3.0-s2r+, mem_sleep: s2idle [deep], rtc rtc1, 30s, battery 32%, sep: xart=disabled keystore=open
+2026-12-14 23:17:36 notes before: a5 7c 03 01 00
+2026-12-15 00:18:39 autotest: previous boot died in sleep cycle 1
+2026-12-15 00:18:39 notes: a5 7c 03 01 00
+2026-12-15 00:18:39 autotest: RESULT: FAIL: reset in cycle (disarmed: default 401, service off)

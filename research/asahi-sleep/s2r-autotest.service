@@ -1,0 +1,11 @@
+[Unit]
+Description=Unattended S2R deep-sleep test (aurora-silicon PR #3534)
+After=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/asahi-sleep/s2r-autotest.sh
+TimeoutStartSec=infinity
+
+[Install]
+WantedBy=multi-user.target

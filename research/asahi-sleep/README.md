@@ -10,7 +10,9 @@ kernel `7.3.4-401.asahi.fc45.aarch64+16k`. Work in progress, December 2026. Not 
 - The power goes to the SoC/fabric staying on, not to the radios or to wakeups. Nothing tried in userspace or with
   modules lowered it.
 - The SoC power manager (PMP) can be turned on, and it starts fine, but then s2idle hangs. Its driver has no
-  suspend/resume handling. Finding the device that hangs is in progress.
+  suspend/resume handling. The bisect stopped without naming the device.
+- Experimental suspend-to-RAM (aurora-silicon/linux PR #3534, merged 2026-12-08) resets this 10-core unit in the
+  first deep sleep, at every version tried up to `main` `f690d87`, also with `apple_sep` bound. See below.
 
 ## Measurements
 
@@ -73,6 +75,36 @@ round still hangs:
 which can't be blacklisted. Next round: `appledrm` blacklisted, text console with `loglevel=8 no_console_suspend`, and
 `pm_async=0`. The last `PM: calling <device>` line without `returned` on screen names the hung device.
 
+## Suspend-to-RAM (aurora-silicon PR #3534)
+
+Deep sleep on T6000 needs aurora's kernel (`APPLE_SOC_SLEEP`) and its m1n1 fork **aura** as ESP Stage 2: after the
+power-off, iBoot restarts the cores in the boot object, and only aura sends them back to Linux. Installed as a side
+kernel (`7.3.0-s2r+`, GRUB entry "Fedora EXPERIMENTAL deep sleep"); 401 stays the default. With the PMU step notes
+turned on (5 bytes at PMU `0x8308`: `a5`, step, detail, attempt, sub-step; they survive a reset), every reset leaves
+the last step it reached.
+
+| Date | Kernel | aura | DT | Result | Notes after |
+|---|---|---|---|---|---|
+| 12-06 | `dea5e8b9` | b19 | Fedora + PR hunks | reset ~30 s after a lid close | (notes off) |
+| 12-06 | `305ef36c` | b19 / b17 | Fedora + PR hunks | reset | `a5 7a 01 01 00` |
+| 12-06 | `305ef36c` | b17 | the kernel's own (PMP on) | reset | (not read) |
+| 12-07 | `784a855d` | b20 | the kernel's own | reset in the 1st `rtcwake` | `a5 7c 03 01 00` |
+| 12-14 | `main` `f690d87` | b21 | the kernel's own, `apple_sep` ready | reset in the 1st `rtcwake` | `a5 7c 03 01 00` |
+
+`0x7a` is before the final commit; `0x7c` is the last commit step (`t6000_aic_mask_all()`, then the watchdog armed).
+The wake handler's `0x7b` never comes, and the next kernel starts about 1 min after entry (30 s alarm + cold boot).
+8-core J314s units pass on the same heads; RyanTheTide's 10-core J316s resets the same way. Results posted:
+issuecomment-7456844777, -7490684782 and -7715893583 on PR #3534.
+
+Pitfalls found on the way:
+- The Fedora 401 config lacks `RTC_DRV_APPLE_PMU`: without it there is no `rtc1` for `rtcwake`.
+- `apple_sep` must be bound (issue #5923) and up: sleeping within ~4 s of loading it gets `-EBUSY` ("the enclave did
+  not finish coming up"); wait for `diag/ready_ms`. Its Rust parameters are set-once: options given both in
+  `/etc/modprobe.d` and on the `modprobe` line fail the load ("`0' invalid for parameter").
+- The kernel's own DTB has the `pmp` alias, so the bootloader starts PMP for every kernel. On 401 that hangs s2idle;
+  `install-s2r.sh` adds `modprobe.blacklist=pmp` to 401, and `restore-m1n1.sh` removes it.
+- Fedora Mesa loads only a DRM device named `asahi`; aurora's GPU driver is named `aurora`.
+
 ## Files
 
 - `sleep-meter`: logs each sleep's energy, power and interrupt diff (systemd user service on `PrepareForSleep`).
@@ -83,6 +115,14 @@ which can't be blacklisted. Next round: `appledrm` blacklisted, text console wit
   `run`, which first restores the safe device tree and kernel arguments, then tests.
 - `pmp-watch`: notifies once a Fedora kernel ships PMP with `idle_fabric_pstate` enabled.
 - `pm-test.log`: the hang log.
+- `install-s2r.sh`: installs the s2r kernel (from `O=` build dir), its device tree and aura as Stage 2.
+  `DT_NEW=` and `AURA_BIN=` pick the device tree and the aura binary.
+- `restore-m1n1.sh`: undoes it from a running Linux. `RECOVERY.md`: the same from macOS when nothing boots.
+- `s2r-test.sh [seconds|notes]`: one timed deep sleep on the PMU RTC, logging the notes before and after, synced.
+- `s2r-autotest.sh` + `.service`, `s2r-autotest-arm.sh`: an unattended run of 4 sleeps at boot. After a reset the
+  next boot reads the notes. It always ends by making 401 the default again and disabling itself.
+- `apple-sep-readonly.conf`: `apple_sep` options that keep the enclave's store read-only (shared with macOS).
+- `s2r-test.log`: the deep-sleep log.
 
 Recovery if m1n1 can't boot after a device tree change: boot macOS, mount the EFI partition and copy
 `m1n1/boot.bin.old` over `m1n1/boot.bin`.
