@@ -12,7 +12,9 @@ kernel `7.3.4-401.asahi.fc45.aarch64+16k`. Work in progress, December 2026. Not 
 - The SoC power manager (PMP) can be turned on, and it starts fine, but then s2idle hangs. Its driver has no
   suspend/resume handling. The bisect stopped without naming the device.
 - Experimental suspend-to-RAM (aurora-silicon/linux PR #3534, merged 2026-12-08) resets this 10-core unit in the
-  first deep sleep, at every version tried up to `main` `f690d87`, also with `apple_sep` bound. See below.
+  first deep sleep, at every version tried up to `main` `be70997f`, also with `apple_sep` bound. See below.
+- Daily setup since 2026-12-15: the aurora kernel (much lower power awake) with deep sleep turned off
+  (`mem_sleep_default=s2idle`), aura as Stage 2; Fedora's 401 stays in GRUB as the fallback.
 
 ## Measurements
 
@@ -90,11 +92,13 @@ the last step it reached.
 | 12-06 | `305ef36c` | b17 | the kernel's own (PMP on) | reset | (not read) |
 | 12-07 | `784a855d` | b20 | the kernel's own | reset in the 1st `rtcwake` | `a5 7c 03 01 00` |
 | 12-14 | `main` `f690d87` | b21 | the kernel's own, `apple_sep` ready | reset in the 1st `rtcwake` | `a5 7c 03 01 00` |
+| 12-15 | `main` `be70997f` (+#6095) | b21 | the kernel's own, `apple_sep` ready | reset in the 1st `rtcwake` | `a5 7c 03 01 00` |
 
 `0x7a` is before the final commit; `0x7c` is the last commit step (`t6000_aic_mask_all()`, then the watchdog armed).
 The wake handler's `0x7b` never comes, and the next kernel starts about 1 min after entry (30 s alarm + cold boot).
 8-core J314s units pass on the same heads; RyanTheTide's 10-core J316s resets the same way. Results posted:
-issuecomment-7456844777, -7490684782 and -7715893583 on PR #3534.
+issuecomment-7456844777, -7490684782 and -7715893583 on PR #3534, and issuecomment-7748912715 on issue #5923.
+#6095 (the fix that made a 10-core J316s pass) targets DCP firmware 27.2; this Mac runs OS firmware 13.5.
 
 Pitfalls found on the way:
 - The Fedora 401 config lacks `RTC_DRV_APPLE_PMU`: without it there is no `rtc1` for `rtcwake`.
@@ -104,6 +108,9 @@ Pitfalls found on the way:
 - The kernel's own DTB has the `pmp` alias, so the bootloader starts PMP for every kernel. On 401 that hangs s2idle;
   `install-s2r.sh` adds `modprobe.blacklist=pmp` to 401, and `restore-m1n1.sh` removes it.
 - Fedora Mesa loads only a DRM device named `asahi`; aurora's GPU driver is named `aurora`.
+- With Fedora's config and GCC 16, `main` needs `DRM_WERROR` off: `-Wnonnull` fails in a DCP KUnit test, and with
+  that test off a function in `iomfb.c` loses its prototype. Upstream builds with clang.
+- `mem_sleep_default=s2idle` on the kernel command line keeps deep sleep offered but not used by the lid.
 
 ## Files
 
@@ -122,6 +129,8 @@ Pitfalls found on the way:
 - `s2r-autotest.sh` + `.service`, `s2r-autotest-arm.sh`: an unattended run of 4 sleeps at boot. After a reset the
   next boot reads the notes. It always ends by making 401 the default again and disabling itself.
 - `apple-sep-readonly.conf`: `apple_sep` options that keep the enclave's store read-only (shared with macOS).
+- `retest-install.sh`: one root run of install + read-only `apple_sep` options + armed autotest.
+- `daily-aurora.sh`: makes the aurora kernel the default with `mem_sleep_default=s2idle`.
 - `s2r-test.log`: the deep-sleep log.
 
 Recovery if m1n1 can't boot after a device tree change: boot macOS, mount the EFI partition and copy

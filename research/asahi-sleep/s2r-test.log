@@ -32,3 +32,8 @@
 2026-12-15 00:18:39 autotest: previous boot died in sleep cycle 1
 2026-12-15 00:18:39 notes: a5 7c 03 01 00
 2026-12-15 00:18:39 autotest: RESULT: FAIL: reset in cycle (disarmed: default 401, service off)
+2026-12-15 21:19:38 === 7.3.0-s2r+, mem_sleep: s2idle [deep], rtc rtc1, 30s, battery 35%, sep: xart=disabled keystore=open
+2026-12-15 21:19:38 notes before: a5 7c 03 01 00
+2026-12-15 21:20:43 autotest: previous boot died in sleep cycle 1
+2026-12-15 21:20:43 notes: a5 7c 03 01 00
+2026-12-15 21:20:44 autotest: RESULT: FAIL: reset in cycle (disarmed: default 401, service off)
