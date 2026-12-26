@@ -37,3 +37,196 @@
 2026-12-15 21:20:43 autotest: previous boot died in sleep cycle 1
 2026-12-15 21:20:43 notes: a5 7c 03 01 00
 2026-12-15 21:20:44 autotest: RESULT: FAIL: reset in cycle (disarmed: default 401, service off)
+2026-12-25 23:59:56 === 7.4.0-s2r+, mem_sleep: s2idle [deep], rtc rtc1, 30s, battery 44%, sep: xart=disabled keystore=open
+2026-12-25 23:59:56 notes before: a5 7c 03 01 00
+2026-12-26 00:01:01 autotest: previous boot died in sleep cycle 1
+2026-12-26 00:01:01 notes: a5 7c 03 01 00
+2026-12-26 00:01:01 autotest: RESULT: FAIL: reset in cycle (disarmed: default 401, service off)
+2026-12-26 01:01:42 === 7.4.0-clang-s2r+, mem_sleep: s2idle [deep], rtc rtc1, 30s, battery 12%, sep: xart=disabled keystore=open
+2026-12-26 01:01:42 notes before: a5 7c 03 01 00
+2026-12-26 01:02:46 autotest: previous boot died in sleep cycle 1
+2026-12-26 01:02:46 notes: a5 7c 03 01 00
+2026-12-26 01:02:46 autotest: RESULT: FAIL: reset in cycle (disarmed: default 401, service off)
+2026-12-26 01:10:07 === 7.3.0-pkg-s2r+, mem_sleep: s2idle [deep], rtc rtc1, 30s, battery 28%, sep: xart=disabled keystore=open
+2026-12-26 01:10:07 notes before: a5 7c 03 01 00
+2026-12-26 01:10:39 rtcwake ok after 32s; notes after: a5 7e 03 01 00; sep: xart=disabled keystore=open
+    [   99.263402] PM: suspend entry (deep)
+    [   99.785685] apple-sleep 28e080000.sleep-controller: 0 coprocessors up and stopped
+    [   99.785685] apple-sleep 28e080000.sleep-controller: 193 of 252 AP pins changed by the sleep, all put back
+    [   99.812808] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 0 -> 1
+    [   99.812812] apple-sleep 28e080000.sleep-controller: wake source: NUB.SPMISw3IRQ
+    [   99.816635] macsmc 290400000.smc: wake record: MBSE 0x10630, MBSW 00 00 00 00 00 00 00 00
+    [  100.133684] apple_sep 396400000.sep: the enclave is back from its sleep request
+    [  100.371685] PM: suspend exit
+2026-12-26 01:10:49 === 7.3.0-pkg-s2r+, mem_sleep: s2idle [deep], rtc rtc1, 30s, battery 29%, sep: xart=disabled keystore=open
+2026-12-26 01:10:49 notes before: a5 7e 03 01 00
+2026-12-26 01:11:03 rtcwake ok after 14s; notes after: a5 7e 03 02 00; sep: xart=disabled keystore=open
+    [  110.600613] PM: suspend entry (deep)
+    [  111.049741] apple-sleep 28e080000.sleep-controller: 0 coprocessors up and stopped
+    [  111.049741] apple-sleep 28e080000.sleep-controller: 193 of 252 AP pins changed by the sleep, all put back
+    [  111.077454] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 1 -> 2
+    [  111.077458] apple-sleep 28e080000.sleep-controller: wake source: SMC.OutboxNotEmpty
+    [  111.080567] macsmc 290400000.smc: wake record: MBSE 0x10030, MBSW 00 10 00 00 00 00 00 00: trackpadkeyboard
+    [  111.404548] apple_sep 396400000.sep: the enclave is back from its sleep request
+    [  111.642571] PM: suspend exit
+2026-12-26 01:11:14 === 7.3.0-pkg-s2r+, mem_sleep: s2idle [deep], rtc rtc1, 30s, battery 30%, sep: xart=disabled keystore=open
+2026-12-26 01:11:14 notes before: a5 7e 03 02 00
+2026-12-26 01:11:16 rtcwake ok after 2s; notes after: a5 7e 03 03 00; sep: xart=disabled keystore=open
+    [  121.852563] PM: suspend entry (deep)
+    [  122.294219] apple-sleep 28e080000.sleep-controller: 0 coprocessors up and stopped
+    [  122.294219] apple-sleep 28e080000.sleep-controller: 193 of 252 AP pins changed by the sleep, all put back
+    [  122.323053] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 2 -> 3
+    [  122.323057] apple-sleep 28e080000.sleep-controller: wake source: SMC.OutboxNotEmpty
+    [  122.326201] macsmc 290400000.smc: wake record: MBSE 0x10030, MBSW 00 10 00 00 00 00 00 00: trackpadkeyboard
+    [  122.641215] apple_sep 396400000.sep: the enclave is back from its sleep request
+    [  122.881938] PM: suspend exit
+2026-12-26 01:11:26 === 7.3.0-pkg-s2r+, mem_sleep: s2idle [deep], rtc rtc1, 30s, battery 30%, sep: xart=disabled keystore=open
+2026-12-26 01:11:26 notes before: a5 7e 03 03 00
+2026-12-26 01:11:58 rtcwake ok after 32s; notes after: a5 7e 03 04 00; sep: xart=disabled keystore=open
+    [  133.276383] PM: suspend entry (deep)
+    [  133.722205] apple-sleep 28e080000.sleep-controller: 0 coprocessors up and stopped
+    [  133.722205] apple-sleep 28e080000.sleep-controller: 193 of 252 AP pins changed by the sleep, all put back
+    [  133.750747] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 3 -> 4
+    [  133.750752] apple-sleep 28e080000.sleep-controller: wake source: NUB.SPMISw3IRQ
+    [  133.753963] macsmc 290400000.smc: wake record: MBSE 0x10630, MBSW 00 00 00 00 00 00 00 00
+    [  134.078935] apple_sep 396400000.sep: the enclave is back from its sleep request
+    [  134.389427] PM: suspend exit
+    [    0.043500] apple-sleep 28e080000.sleep-controller: deep sleep is the default: boot object resumes 0
+    [   99.785685] apple-sleep 28e080000.sleep-controller: 0 coprocessors up and stopped
+    [   99.785685] apple-sleep 28e080000.sleep-controller: 193 of 252 AP pins changed by the sleep, all put back
+    [   99.812808] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 0 -> 1
+    [   99.812812] apple-sleep 28e080000.sleep-controller: wake source: NUB.SPMISw3IRQ
+    [  111.049741] apple-sleep 28e080000.sleep-controller: 0 coprocessors up and stopped
+    [  111.049741] apple-sleep 28e080000.sleep-controller: 193 of 252 AP pins changed by the sleep, all put back
+    [  111.077454] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 1 -> 2
+    [  111.077458] apple-sleep 28e080000.sleep-controller: wake source: SMC.OutboxNotEmpty
+    [  122.294219] apple-sleep 28e080000.sleep-controller: 0 coprocessors up and stopped
+    [  122.294219] apple-sleep 28e080000.sleep-controller: 193 of 252 AP pins changed by the sleep, all put back
+    [  122.323053] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 2 -> 3
+    [  122.323057] apple-sleep 28e080000.sleep-controller: wake source: SMC.OutboxNotEmpty
+    [  133.722205] apple-sleep 28e080000.sleep-controller: 0 coprocessors up and stopped
+    [  133.722205] apple-sleep 28e080000.sleep-controller: 193 of 252 AP pins changed by the sleep, all put back
+    [  133.750747] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 3 -> 4
+    [  133.750752] apple-sleep 28e080000.sleep-controller: wake source: NUB.SPMISw3IRQ
+2026-12-26 01:12:09 autotest: RESULT: PASS: 4 of 4 deep sleeps woke (disarmed: default 401, service off)
+2026-12-26 01:56:32 === 7.3.0-ourcfg-s2r+, mem_sleep: s2idle [deep], rtc rtc1, 30s, battery 84%, sep: xart= keystore=
+2026-12-26 01:56:32 notes before: a5 7e 03 04 00
+2026-12-26 01:57:03 rtcwake ok after 31s; notes after: a5 7e 03 04 00; sep: xart= keystore=
+    [    0.049454] apple-sleep 28e080000.sleep-controller: deep sleep is the default: boot object resumes 0
+    [    0.463153] apple_sep 396400000.sep: SEP platform profile: T6000/J316s
+    [    0.463326] apple_sep 396400000.sep: xART gigalocker in the iBoot container is unavailable or invalid: ENODEV
+    [  125.957999] apple-sleep 28e080000.sleep-controller: deep sleep vetoed: apple_sep PM is not registered
+    [  125.958029] PM: suspend entry (s2idle)
+    [  126.296647] PM: suspend devices took 0.326 seconds
+    [  126.671813] PM: resume devices took 0.287 seconds
+    [  126.684301] PM: suspend exit
+2026-12-26 01:57:43 === 7.3.0-ourcfg-s2r+, mem_sleep: s2idle [deep], rtc rtc1, 30s, battery 86%, sep: xart= keystore=
+2026-12-26 01:57:43 notes before: a5 7e 03 04 00
+2026-12-26 01:58:14 rtcwake ok after 31s; notes after: a5 7e 03 04 00; sep: xart= keystore=
+    [  126.296647] PM: suspend devices took 0.326 seconds
+    [  126.671813] PM: resume devices took 0.287 seconds
+    [  126.684301] PM: suspend exit
+    [  167.106629] apple-sleep 28e080000.sleep-controller: deep sleep vetoed: apple_sep PM is not registered
+    [  167.106652] PM: suspend entry (s2idle)
+    [  167.428351] PM: suspend devices took 0.312 seconds
+    [  167.807314] PM: resume devices took 0.294 seconds
+    [  167.815349] PM: suspend exit
+2026-12-26 01:58:54 === 7.3.0-ourcfg-s2r+, mem_sleep: s2idle [deep], rtc rtc1, 30s, battery 87%, sep: xart= keystore=
+2026-12-26 01:58:54 notes before: a5 7e 03 04 00
+2026-12-26 01:59:25 rtcwake ok after 31s; notes after: a5 7e 03 04 00; sep: xart= keystore=
+    [  167.428351] PM: suspend devices took 0.312 seconds
+    [  167.807314] PM: resume devices took 0.294 seconds
+    [  167.815349] PM: suspend exit
+    [  208.220316] apple-sleep 28e080000.sleep-controller: deep sleep vetoed: apple_sep PM is not registered
+    [  208.220343] PM: suspend entry (s2idle)
+    [  208.543396] PM: suspend devices took 0.313 seconds
+    [  208.928387] PM: resume devices took 0.293 seconds
+    [  208.956876] PM: suspend exit
+2026-12-26 02:00:05 === 7.3.0-ourcfg-s2r+, mem_sleep: s2idle [deep], rtc rtc1, 30s, battery 88%, sep: xart= keystore=
+2026-12-26 02:00:05 notes before: a5 7e 03 04 00
+2026-12-26 02:00:36 rtcwake ok after 31s; notes after: a5 7e 03 04 00; sep: xart= keystore=
+    [  208.543396] PM: suspend devices took 0.313 seconds
+    [  208.928387] PM: resume devices took 0.293 seconds
+    [  208.956876] PM: suspend exit
+    [  249.364370] apple-sleep 28e080000.sleep-controller: deep sleep vetoed: apple_sep PM is not registered
+    [  249.364398] PM: suspend entry (s2idle)
+    [  249.691048] PM: suspend devices took 0.314 seconds
+    [  250.076715] PM: resume devices took 0.304 seconds
+    [  250.102388] PM: suspend exit
+    [    0.049454] apple-sleep 28e080000.sleep-controller: deep sleep is the default: boot object resumes 0
+    [  125.957999] apple-sleep 28e080000.sleep-controller: deep sleep vetoed: apple_sep PM is not registered
+    [  167.106629] apple-sleep 28e080000.sleep-controller: deep sleep vetoed: apple_sep PM is not registered
+    [  208.220316] apple-sleep 28e080000.sleep-controller: deep sleep vetoed: apple_sep PM is not registered
+    [  249.364370] apple-sleep 28e080000.sleep-controller: deep sleep vetoed: apple_sep PM is not registered
+2026-12-26 02:00:47 autotest: RESULT: PASS: 4 of 4 deep sleeps woke (disarmed: default 401, service off)
+2026-12-26 02:20:21 apple-sep never became ready: no sleep
+2026-12-26 02:21:02 apple-sep never became ready: no sleep
+2026-12-26 02:21:42 apple-sep never became ready: no sleep
+2026-12-26 02:22:22 apple-sep never became ready: no sleep
+2026-12-26 02:26:43 === 7.3.0-ourcfg-s2r+, mem_sleep: s2idle [deep], rtc rtc1, 30s, battery 100%, sep: xart=disabled keystore=open
+2026-12-26 02:26:43 notes before: a5 7e 03 04 00
+2026-12-26 02:27:47 autotest: previous boot died in sleep cycle 1
+2026-12-26 02:27:47 notes: a5 7c 03 01 00
+2026-12-26 02:27:48 autotest: RESULT: FAIL: reset in cycle (disarmed: default 401, service off)
+2026-12-26 02:46:57 === 7.3.0-suspect-s2r+, mem_sleep: s2idle [deep], rtc rtc1, 30s, battery 100%, sep: xart=disabled keystore=open
+2026-12-26 02:46:57 notes before: a5 7c 03 01 00
+2026-12-26 02:47:29 rtcwake ok after 32s; notes after: a5 7e 03 01 00; sep: xart=disabled keystore=open
+    [   95.238038] PM: suspend entry (deep)
+    [   95.694282] apple-sleep 28e080000.sleep-controller: 0 coprocessors up and stopped
+    [   95.694282] apple-sleep 28e080000.sleep-controller: 193 of 252 AP pins changed by the sleep, all put back
+    [   95.721634] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 0 -> 1
+    [   95.721639] apple-sleep 28e080000.sleep-controller: wake source: NUB.SPMISw3IRQ
+    [   95.724914] macsmc 290400000.smc: wake record: MBSE 0x10630, MBSW 00 00 00 00 00 00 00 00
+    [   96.042801] apple_sep 396400000.sep: the enclave is back from its sleep request
+    [   96.360045] PM: suspend exit
+2026-12-26 02:47:39 === 7.3.0-suspect-s2r+, mem_sleep: s2idle [deep], rtc rtc1, 30s, battery 100%, sep: xart=disabled keystore=open
+2026-12-26 02:47:39 notes before: a5 7e 03 01 00
+2026-12-26 02:48:11 rtcwake ok after 32s; notes after: a5 7e 03 02 00; sep: xart=disabled keystore=open
+    [  106.541485] PM: suspend entry (deep)
+    [  106.993319] apple-sleep 28e080000.sleep-controller: 0 coprocessors up and stopped
+    [  106.993319] apple-sleep 28e080000.sleep-controller: 193 of 252 AP pins changed by the sleep, all put back
+    [  107.021635] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 1 -> 2
+    [  107.021640] apple-sleep 28e080000.sleep-controller: wake source: NUB.SPMISw3IRQ
+    [  107.025185] macsmc 290400000.smc: wake record: MBSE 0x10630, MBSW 00 00 00 00 00 00 00 00
+    [  107.346416] apple_sep 396400000.sep: the enclave is back from its sleep request
+    [  107.658690] PM: suspend exit
+2026-12-26 02:48:21 === 7.3.0-suspect-s2r+, mem_sleep: s2idle [deep], rtc rtc1, 30s, battery 100%, sep: xart=disabled keystore=open
+2026-12-26 02:48:21 notes before: a5 7e 03 02 00
+2026-12-26 02:48:53 rtcwake ok after 32s; notes after: a5 7e 03 03 00; sep: xart=disabled keystore=open
+    [  117.835341] PM: suspend entry (deep)
+    [  118.272942] apple-sleep 28e080000.sleep-controller: 0 coprocessors up and stopped
+    [  118.272942] apple-sleep 28e080000.sleep-controller: 193 of 252 AP pins changed by the sleep, all put back
+    [  118.300909] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 2 -> 3
+    [  118.300914] apple-sleep 28e080000.sleep-controller: wake source: NUB.SPMISw3IRQ
+    [  118.303795] macsmc 290400000.smc: wake record: MBSE 0x10630, MBSW 00 00 00 00 00 00 00 00
+    [  118.624417] apple_sep 396400000.sep: the enclave is back from its sleep request
+    [  118.857880] PM: suspend exit
+2026-12-26 02:49:03 === 7.3.0-suspect-s2r+, mem_sleep: s2idle [deep], rtc rtc1, 30s, battery 100%, sep: xart=disabled keystore=open
+2026-12-26 02:49:03 notes before: a5 7e 03 03 00
+2026-12-26 02:49:35 rtcwake ok after 32s; notes after: a5 7e 03 04 00; sep: xart=disabled keystore=open
+    [  129.026734] PM: suspend entry (deep)
+    [  129.471009] apple-sleep 28e080000.sleep-controller: 0 coprocessors up and stopped
+    [  129.471009] apple-sleep 28e080000.sleep-controller: 193 of 252 AP pins changed by the sleep, all put back
+    [  129.500318] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 3 -> 4
+    [  129.500323] apple-sleep 28e080000.sleep-controller: wake source: NUB.SPMISw3IRQ
+    [  129.503836] macsmc 290400000.smc: wake record: MBSE 0x10630, MBSW 00 00 00 00 00 00 00 00
+    [  129.826405] apple_sep 396400000.sep: the enclave is back from its sleep request
+    [  130.138160] PM: suspend exit
+    [    0.044337] apple-sleep 28e080000.sleep-controller: deep sleep is the default: boot object resumes 0
+    [   95.694282] apple-sleep 28e080000.sleep-controller: 0 coprocessors up and stopped
+    [   95.694282] apple-sleep 28e080000.sleep-controller: 193 of 252 AP pins changed by the sleep, all put back
+    [   95.721634] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 0 -> 1
+    [   95.721639] apple-sleep 28e080000.sleep-controller: wake source: NUB.SPMISw3IRQ
+    [  106.993319] apple-sleep 28e080000.sleep-controller: 0 coprocessors up and stopped
+    [  106.993319] apple-sleep 28e080000.sleep-controller: 193 of 252 AP pins changed by the sleep, all put back
+    [  107.021635] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 1 -> 2
+    [  107.021640] apple-sleep 28e080000.sleep-controller: wake source: NUB.SPMISw3IRQ
+    [  118.272942] apple-sleep 28e080000.sleep-controller: 0 coprocessors up and stopped
+    [  118.272942] apple-sleep 28e080000.sleep-controller: 193 of 252 AP pins changed by the sleep, all put back
+    [  118.300909] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 2 -> 3
+    [  118.300914] apple-sleep 28e080000.sleep-controller: wake source: NUB.SPMISw3IRQ
+    [  129.471009] apple-sleep 28e080000.sleep-controller: 0 coprocessors up and stopped
+    [  129.471009] apple-sleep 28e080000.sleep-controller: 193 of 252 AP pins changed by the sleep, all put back
+    [  129.500318] apple-sleep 28e080000.sleep-controller: back from sleep, boot object resumes 3 -> 4
+    [  129.500323] apple-sleep 28e080000.sleep-controller: wake source: NUB.SPMISw3IRQ
+2026-12-26 02:49:46 autotest: RESULT: PASS: 4 of 4 deep sleeps woke (disarmed: default 401, service off)

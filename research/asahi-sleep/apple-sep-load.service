@@ -1,0 +1,13 @@
+[Unit]
+Description=Load apple_sep read-only after the root disk is up (T6000 deep sleep needs it)
+# Not modules-load.d: in the initramfs the disk is missing (xART ENODEV), and systemd-modules-load's
+# SELinux domain may not read the disk (avc denied fixed_disk_device_t, xART EACCES). The enclave never boots then.
+After=local-fs.target
+ConditionKernelCommandLine=!module_blacklist=apple_sep
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/modprobe apple-sep
+
+[Install]
+WantedBy=multi-user.target

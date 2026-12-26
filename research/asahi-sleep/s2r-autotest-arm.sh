@@ -5,6 +5,7 @@ install -m644 /opt/asahi-sleep/s2r-autotest.service /etc/systemd/system/s2r-auto
 rm -f /var/lib/s2r-autotest/inflight
 systemctl daemon-reload
 systemctl enable s2r-autotest.service
-grubby --set-default /boot/vmlinuz-7.3.0-s2r+
+K=${K:-$(ls -v /boot/vmlinuz-*-s2r+ | tail -1)}   # newest s2r kernel unless K is given
+grubby --set-default "$K"
 grubby --info /boot/vmlinuz-7.3.4-401.asahi.fc45.aarch64+16k | grep -E '^args'
 echo "armed: default $(grubby --default-kernel)"

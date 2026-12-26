@@ -6,7 +6,7 @@
 set -u
 ST=/var/lib/s2r-autotest
 T=/opt/asahi-sleep/s2r-test.sh
-LOG=/opt/asahi-sleep/s2r-test.log
+LOG=/opt/asahi-sleep/reports/s2r-test.log
 K401=/boot/vmlinuz-7.3.4-401.asahi.fc45.aarch64+16k
 N=4
 note() { echo "$(date '+%F %T') autotest: $*" >> "$LOG"; sync -f "$LOG"; }
@@ -15,7 +15,7 @@ disarm() {
     systemctl disable s2r-autotest.service
     note "RESULT: $* (disarmed: default 401, service off)"
 }
-[ "$(uname -r)" = 7.3.0-s2r+ ] || { disarm "booted $(uname -r), not the s2r kernel"; exit 0; }
+case "$(uname -r)" in *-s2r+) ;; *) disarm "booted $(uname -r), not the s2r kernel"; exit 0;; esac
 mkdir -p "$ST"
 if [ -e "$ST/inflight" ]; then
     note "previous boot died in sleep cycle $(cat "$ST/inflight")"
@@ -27,9 +27,10 @@ fi
 sleep 90   # let the desktop come up first
 for i in $(seq 1 $N); do
     echo "$i" > "$ST/inflight"; sync
-    bash "$T" 30
+    # exit status, not the log: an aborted run leaves the previous run's "rtcwake ok" as the last line
+    bash "$T" 30 && rc=0 || rc=$?
     rm -f "$ST/inflight"; sync
-    grep 'rtcwake' "$LOG" | tail -1 | grep -q 'rtcwake ok' || { disarm "FAIL: cycle $i rtcwake did not succeed"; exit 0; }
+    [ $rc -eq 0 ] && tail -1 <(grep 'rtcwake' "$LOG") | grep -q 'rtcwake ok' || { disarm "FAIL: cycle $i did not deep-sleep and wake (rc $rc, see the lines above)"; exit 0; }
     sleep 10
 done
 dmesg | grep -iE 'apple-sleep|boot object resumes' | tail -20 | sed 's/^/    /' >> "$LOG"

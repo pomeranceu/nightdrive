@@ -11,10 +11,13 @@ kernel `7.3.4-401.asahi.fc45.aarch64+16k`. Work in progress, December 2026. Not 
   modules lowered it.
 - The SoC power manager (PMP) can be turned on, and it starts fine, but then s2idle hangs. Its driver has no
   suspend/resume handling. The bisect stopped without naming the device.
-- Experimental suspend-to-RAM (aurora-silicon/linux PR #3534, merged 2026-12-08) resets this 10-core unit in the
-  first deep sleep, at every version tried up to `main` `be70997f`, also with `apple_sep` bound. See below.
-- Daily setup since 2026-12-15: the aurora kernel (much lower power awake) with deep sleep turned off
-  (`mem_sleep_default=s2idle`), aura as Stage 2; Fedora's 401 stays in GRUB as the fallback.
+- Experimental suspend-to-RAM (aurora-silicon/linux PR #3534, merged 2026-12-08) **works on this unit with the
+  packaged `linux-aurora` source and config** (4/4 wakes, 2026-12-26). Every kernel built with my Fedora-based config
+  resets in the first deep sleep, with GCC and with clang, on `main` and on the release pin alike: the cause is an
+  option in that config, not the system firmware (27.0), the compiler or the tree. See below.
+- Daily setup since 2026-12-26: `7.3.0-pkg-s2r+` (release pin `1ce5def3` + the packaged config, clang) with deep
+  sleep on, aura as Stage 2, `apple_sep` loaded by a service; Fedora's 401 stays in GRUB as the fallback.
+  (2026-12-15 to 12-26: the aurora kernel with `mem_sleep_default=s2idle`.) Lid-closed power not measured yet.
 
 ## Measurements
 
@@ -93,12 +96,24 @@ the last step it reached.
 | 12-07 | `784a855d` | b20 | the kernel's own | reset in the 1st `rtcwake` | `a5 7c 03 01 00` |
 | 12-14 | `main` `f690d87` | b21 | the kernel's own, `apple_sep` ready | reset in the 1st `rtcwake` | `a5 7c 03 01 00` |
 | 12-15 | `main` `be70997f` (+#6095) | b21 | the kernel's own, `apple_sep` ready | reset in the 1st `rtcwake` | `a5 7c 03 01 00` |
+| 12-26 | `main` `9a997fe3`, my config, GCC 16 | b21 | the kernel's own, `apple_sep` ready | reset in the 1st `rtcwake` | `a5 7c 03 01 00` |
+| 12-26 | `main` `9a997fe3`, my config, clang 23 | b21 | the kernel's own, `apple_sep` ready | reset in the 1st `rtcwake` | `a5 7c 03 01 00` |
+| 12-26 | pin `1ce5def3`, **packaged config**, clang 23 | b21 | the kernel's own, `apple_sep` ready | **4/4 woke** | `a5 7e 03 04 00` |
+| 12-26 | pin `1ce5def3`, my config, clang 23 | b21 | the kernel's own, `apple_sep` ready | reset in the 1st `rtcwake` | `a5 7c 03 01 00` |
+| 12-26 | pin `1ce5def3`, packaged config + my suspects | b21 | the kernel's own, `apple_sep` ready | 4/4 woke | `a5 7e 03 04 00` |
 
 `0x7a` is before the final commit; `0x7c` is the last commit step (`t6000_aic_mask_all()`, then the watchdog armed).
 The wake handler's `0x7b` never comes, and the next kernel starts about 1 min after entry (30 s alarm + cold boot).
 8-core J314s units pass on the same heads; RyanTheTide's 10-core J316s resets the same way. Results posted:
 issuecomment-7456844777, -7490684782 and -7715893583 on PR #3534, and issuecomment-7748912715 on issue #5923.
 #6095 (the fix that made a 10-core J316s pass) targets DCP firmware 27.2; this Mac runs OS firmware 13.5.
+
+The 12-26 rows split the cause: the same tree passes with the packaged config (`config` + `asahi.config` from
+aurora-silicon/alarm-aurora's `linux-aurora` PKGBUILD) and resets with mine, so it's a config option. "My suspects"
+are `ARM64_PSEUDO_NMI=y`, `HIBERNATION=y` + `APPLE_AURA_HIBERNATE=y`, `APPLE_WATCHDOG`/`APPLE_PMGR_MISC`/`APPLE_CLPC`
+as modules and `CPU_IDLE_GOV_TEO` off: with all of them flipped in, it still wakes, so the option is somewhere else in
+the ~7,200-line difference. A full config bisect (~13 rounds) was not run. Posted: issuecomment-8079980723 and
+-8081352275 on #5923.
 
 Pitfalls found on the way:
 - The Fedora 401 config lacks `RTC_DRV_APPLE_PMU`: without it there is no `rtc1` for `rtcwake`.
@@ -111,6 +126,14 @@ Pitfalls found on the way:
 - With Fedora's config and GCC 16, `main` needs `DRM_WERROR` off: `-Wnonnull` fails in a DCP KUnit test, and with
   that test off a function in `iomfb.c` loses its prototype. Upstream builds with clang.
 - `mem_sleep_default=s2idle` on the kernel command line keeps deep sleep offered but not used by the lid.
+- Don't autoload `apple_sep` from `/etc/modules-load.d/`. dracut copies the list into the initramfs, where it loads
+  before the root NVMe is up (xART `ENODEV`). Loaded later by `systemd-modules-load`, SELinux denies that domain
+  reading the disk (`avc: denied { read } ... systemd_modules_load_t ... fixed_disk_device_t`, xART `EACCES`). Either
+  way the enclave never boots and the kernel vetoes deep sleep: `rtcwake -m mem` still "succeeds", in s2idle. Load
+  it with `modprobe` from a oneshot service after `local-fs.target` (`apple-sep-load.service`).
+- A GCC build of `main` needs `-fexperimental-late-parse-attributes` in the bindgen flags: the kernel passes it only to
+  clang builds, and libclang fails on `__counted_by_ptr(num_channels)` in `struct iio_dev` without it.
+- `/boot` (974 MB) holds 401 plus about two s2r kernels: `test-variant.sh REMOVE=` drops an old test kernel first.
 
 ## Files
 
@@ -125,12 +148,18 @@ Pitfalls found on the way:
 - `install-s2r.sh`: installs the s2r kernel (from `O=` build dir), its device tree and aura as Stage 2.
   `DT_NEW=` and `AURA_BIN=` pick the device tree and the aura binary.
 - `restore-m1n1.sh`: undoes it from a running Linux. `RECOVERY.md`: the same from macOS when nothing boots.
-- `s2r-test.sh [seconds|notes]`: one timed deep sleep on the PMU RTC, logging the notes before and after, synced.
+- `s2r-test.sh [seconds|notes]`: one timed deep sleep on the PMU RTC, logging the notes before and after, synced. It
+  fails unless `apple_sep` is ready and the kernel's last suspend entry was `(deep)`.
 - `s2r-autotest.sh` + `.service`, `s2r-autotest-arm.sh`: an unattended run of 4 sleeps at boot. After a reset the
   next boot reads the notes. It always ends by making 401 the default again and disabling itself.
 - `apple-sep-readonly.conf`: `apple_sep` options that keep the enclave's store read-only (shared with macOS).
 - `retest-install.sh`: one root run of install + read-only `apple_sep` options + armed autotest.
-- `daily-aurora.sh`: makes the aurora kernel the default with `mem_sleep_default=s2idle`.
+- `daily-aurora.sh`: makes the newest (or `K=`) aurora kernel the default with `mem_sleep_default=s2idle`, and points
+  `/boot/dtb` at its device tree.
+- `daily-deep.sh`: makes `7.3.0-pkg-s2r+` (or `K=`) the default with deep sleep, and loads `apple_sep` through
+  `apple-sep-load.service` (installed by `fix-sep-load.sh`).
+- `test-variant.sh`: `SRC= OUT= MK=LLVM=1 REMOVE=<old kver>` installs one test kernel and arms the autotest.
+- `fix-sep-initrd.sh`: keeps `apple_sep` out of the initramfs (dracut `omit_drivers`) and rebuilds the given ones.
 - `s2r-test.log`: the deep-sleep log.
 
 Recovery if m1n1 can't boot after a device tree change: boot macOS, mount the EFI partition and copy
