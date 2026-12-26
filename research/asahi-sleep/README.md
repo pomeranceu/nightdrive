@@ -17,7 +17,11 @@ kernel `7.3.4-401.asahi.fc45.aarch64+16k`. Work in progress, December 2026. Not 
   option in that config, not the system firmware (27.0), the compiler or the tree. See below.
 - Daily setup since 2026-12-26: `7.3.0-pkg-s2r+` (release pin `1ce5def3` + the packaged config, clang) with deep
   sleep on, aura as Stage 2, `apple_sep` loaded by a service; Fedora's 401 stays in GRUB as the fallback.
-  (2026-12-15 to 12-26: the aurora kernel with `mem_sleep_default=s2idle`.) Lid-closed power not measured yet.
+  (2026-12-15 to 12-26: the aurora kernel with `mem_sleep_default=s2idle`.)
+- First overnight deep sleep, 2026-12-26: lid closed 9 h on battery, woke with no reset, 100 % → 100 %. The drain was
+  below the gauge's resolution (`energy_now` even rose 0.49 Wh while the gauge settled after a full charge), so well
+  under 0.1 W, against ~1.7–2.0 W in s2idle. sleep-meter marks that row invalid because the energy rose; it was not
+  on AC (`on_ac=0`). An exact figure needs a night that starts below full. Posted: issuecomment-8091637889 on #5923.
 
 ## Measurements
 
