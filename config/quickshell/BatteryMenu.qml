@@ -28,11 +28,12 @@ Column {
     Sh {
         id: battProc
         // The machine's own battery, found like in topbar/scripts/status (MacBook: macsmc-battery; Bluetooth devices skipped)
+        // The percentage is the battery's own capacity (MacBook: SMC, as macOS shows it): UPower's energy ratio reads ~97 % when full
         script: 'for d in /sys/class/power_supply/*; do [ "$(cat "$d/type")" = Battery ] && [ "$(cat "$d/scope" 2>/dev/null)" != Device ] &&
-                 { upower -i "/org/freedesktop/UPower/devices/battery_$(basename "$d" | tr - _)"; break; }; done'
+                 { upower -i "/org/freedesktop/UPower/devices/battery_$(basename "$d" | tr - _)"; echo "sysfs_capacity: $(cat "$d/capacity" 2>/dev/null)"; break; }; done'
         onResult: text => {
             const g = re => { const r = text.match(re); return r ? r[1].trim() : "" }
-            m.percent = parseInt(g(/percentage:\s*(\d+)/)) || 0
+            m.percent = parseInt(g(/sysfs_capacity:\s*(\d+)/)) || parseInt(g(/percentage:\s*(\d+)/)) || 0
             m.state = g(/state:\s*(\S+)/)
             const tte = text.match(/time to empty:\s*([\d.,]+)\s*(\w+)/)
             const ttf = text.match(/time to full:\s*([\d.,]+)\s*(\w+)/)

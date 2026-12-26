@@ -58,6 +58,9 @@ case $kind in
     dev=$(battery); [[ -z $dev ]] && { emit "" ""; exit; }
     info=$(upower -i "$dev" 2>/dev/null)
     pct=$(grep -oP 'percentage:\s*\K[0-9]+' <<<"$info"); st=$(grep -oP 'state:\s*\K\S+' <<<"$info")
+    # the battery's own percentage (MacBook: SMC, as macOS shows it); UPower's energy ratio reads ~97 % when full.
+    # shortcut: the sysfs name comes back from UPower's (- became _), so a name with its own _ keeps UPower's number
+    c=$(cat "/sys/class/power_supply/$(tr _ - <<<"${dev##*/battery_}")/capacity" 2>/dev/null) && [[ $c =~ ^[0-9]+$ ]] && pct=$c
     cls=
     if [[ $st == charging ]]; then icon=battery-charging
     else

@@ -230,7 +230,7 @@ Item {
     Sh {
         id: battProc
         script: 'for d in /sys/class/power_supply/*; do [ "$(cat "$d/type")" = Battery ] && [ "$(cat "$d/scope" 2>/dev/null)" != Device ] &&
-                 { upower -i "/org/freedesktop/UPower/devices/battery_$(basename "$d" | tr - _)"; break; }; done'
+                 { upower -i "/org/freedesktop/UPower/devices/battery_$(basename "$d" | tr - _)"; echo "sysfs_capacity: $(cat "$d/capacity" 2>/dev/null)"; break; }; done'
         onResult: text => {
             const g = re => { const r = text.match(re); return r ? r[1].trim() : "" }
             const fmt = (v, unit) => {
@@ -242,7 +242,7 @@ Item {
             const ttf = text.match(/time to full:\s*([\d.,]+)\s*(\w+)/)
             if (st === "") { p.batt = null; return }
             p.launcher.keepSelection()
-            p.batt = { percent: parseInt(g(/percentage:\s*(\d+)/)) || 0, state: st,
+            p.batt = { percent: parseInt(g(/sysfs_capacity:\s*(\d+)/)) || parseInt(g(/percentage:\s*(\d+)/)) || 0, state: st,
                        timeText: st === "discharging" && tte ? fmt(tte[1], tte[2]) : st === "charging" && ttf ? fmt(ttf[1], ttf[2]) : "" }
         }
     }
