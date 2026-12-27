@@ -7,11 +7,11 @@
 #  - /etc/modprobe.d/apple-sep-readonly.conf: apple_sep only ever opens the SEP store read-only
 # Undo: restore-m1n1.sh (here), or from macOS if nothing boots (see README.md › Recovery).
 set -eu
-SRC=${SRC:-/home/you/linux-s2r}
-OUT=${OUT:-/home/you/build-s2r}
+SRC=${SRC:-/home/you/Projects/aurora/kernel/linux-s2r}
+OUT=${OUT:-/home/you/Projects/aurora/build/build-s2r}
 MK=${MK:-}   # e.g. LLVM=1 for a clang build: without it make reconfigures for GCC
 DT_NEW=${DT_NEW:-$OUT/arch/arm64/boot/dts/apple/t6000-j314s.dtb}   # the kernel's own DTB
-AURA_BIN=${AURA_BIN:-/home/you/aura-releases/1.0.0b21/aura.bin}   # official b21 release (local build fails to link)
+AURA_BIN=${AURA_BIN:-/home/you/Projects/aurora/aura/aura-releases/1.0.0b21/aura.bin}   # official b21 release (local build fails to link)
 AURA_DIR=/usr/local/lib/aura
 SAFE_DTB=dtb-7.3.4-fairydust+
 DEFAULT_K=/boot/vmlinuz-7.3.4-401.asahi.fc45.aarch64+16k

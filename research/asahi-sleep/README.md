@@ -21,7 +21,10 @@ kernel `7.3.4-401.asahi.fc45.aarch64+16k`. Work in progress, December 2026. Not 
 - First overnight deep sleep, 2026-12-26: lid closed 9 h on battery, woke with no reset, 100 % → 100 %. The drain was
   below the gauge's resolution (`energy_now` even rose 0.49 Wh while the gauge settled after a full charge), so well
   under 0.1 W, against ~1.7–2.0 W in s2idle. sleep-meter marks that row invalid because the energy rose; it was not
-  on AC (`on_ac=0`). An exact figure needs a night that starts below full. Posted: issuecomment-8091637889 on #5923.
+  on AC (`on_ac=0`). Posted: issuecomment-8091637889 on #5923.
+- Second overnight deep sleep, 2026-12-27: lid closed 9 h 37 min on battery, started at 99 %, no reset: 0.70 Wh used,
+  **0.072 W average** (99 % → 98 %, about 1 % per 8 h), about 24 times less than s2idle's 1.7 W and close to what
+  macOS users report. Posted: issuecomment-8129875989 on #5923.
 
 ## Measurements
 

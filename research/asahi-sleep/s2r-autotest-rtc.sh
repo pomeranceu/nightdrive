@@ -2,7 +2,7 @@
 # Adds the apple-pmu RTC module (missing from the 401-based config) to 7.3.0-s2r+, re-arms and starts the autotest.
 set -eu
 K=7.3.0-s2r+
-install -Dm644 /home/you/build-s2r/drivers/rtc/rtc-apple-pmu.ko /lib/modules/$K/kernel/drivers/rtc/rtc-apple-pmu.ko
+install -Dm644 /home/you/Projects/aurora/build/build-s2r/drivers/rtc/rtc-apple-pmu.ko /lib/modules/$K/kernel/drivers/rtc/rtc-apple-pmu.ko
 strip --strip-debug /lib/modules/$K/kernel/drivers/rtc/rtc-apple-pmu.ko
 depmod $K
 modprobe rtc-apple-pmu
