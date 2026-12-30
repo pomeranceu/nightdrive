@@ -25,6 +25,9 @@ kernel `7.3.4-401.asahi.fc45.aarch64+16k`. Work in progress, December 2026. Not 
 - Second overnight deep sleep, 2026-12-27: lid closed 9 h 37 min on battery, started at 99 %, no reset: 0.70 Wh used,
   **0.072 W average** (99 % → 98 %, about 1 % per 8 h), about 24 times less than s2idle's 1.7 W and close to what
   macOS users report. Posted: issuecomment-8129875989 on #5923.
+- Longest run, 2026-12-27 to 12-30: **55 h 15 min** in one deep sleep on battery, no reset: 3.71 Wh used,
+  **0.067 W average** (92 % → 85 %), about 1.6 Wh or 3 % of the battery per day. Posted:
+  issuecomment-8209282162 on #5923.
 
 ## Measurements
 
